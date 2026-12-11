@@ -6,6 +6,7 @@ Trang tĩnh (GitHub Pages). Mọi dữ liệu nằm ở Google Sheets / Apps Scr
 |---|---|---|
 | `/` | Trang chủ (bảng tin – tạm thời là trang chờ) | Kiến trúc tổng |
 | `/dangky/` | Form đăng ký khóa học / phụng sự (`?ct=<mã chương trình>`, `&vt=ef`) | Hồ sơ / Kho / Đăng ký |
+| `/chinh-sach/` | Chính sách bảo vệ dữ liệu cá nhân (BẢN NHÁP 2026-12-11, chờ rà soát pháp lý) | Hồ sơ / Kho / Đăng ký |
 | `/exam/` | Thi trắc nghiệm IELTS (chưa đưa lên) | Module thi |
 | `/lichthi/` | Cổng lịch thi (chưa đưa lên) | Cổng lịch thi |
 
