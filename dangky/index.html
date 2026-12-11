@@ -59,6 +59,11 @@
   .chon.buoi label .nho{font-size:12px;color:var(--loi);margin-left:4px}
   .bao.do{background:#FDECEA;color:var(--loi);font-weight:500}
   .lich-ef{text-align:left;background:var(--lav-nhat);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+  .lichkhoa{font-size:14px;color:var(--phu);margin:6px 0 0}
+  .qr-hanh{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}
+  .qr-hanh .nut{margin:0;width:auto;padding:10px 16px;font-size:15px}
+  .nut-chep{border:1px solid var(--lav);background:#fff;border-radius:8px;font-size:12px;padding:2px 8px;margin-left:6px;cursor:pointer;color:var(--tim);font-weight:500}
+  .dongy{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5}.dongy input{width:22px;height:22px;flex:none;margin-top:2px}
   .trian{background:var(--mint);color:var(--xanh-dam);border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:500}
   .nut.lien{text-decoration:none;text-align:center}
   .dang-tai{color:var(--phu);text-align:center;padding:40px 0}
@@ -71,6 +76,7 @@
   <div id="vung" class="an">
     <h1 id="ten"></h1>
     <div id="thongtinkhoa" class="khoa an"></div>
+    <div id="lichkhoa" class="lichkhoa an"></div>
     <div id="thongbao" class="bao tin an"></div>
 
     <!-- Bước 1: email -->
@@ -96,12 +102,19 @@
         <details class="daco an" id="daco"><summary>Thông tin đã có (bấm để xem / sửa)<div class="tom" id="daco-tom"></div></summary><div id="cau-daco"></div></details>
       </div>
       <div class="the an" id="the-giamho"><h2>Người giám hộ</h2><div class="goiy">Học viên dưới <span id="tuoi-gh"></span> tuổi cần thông tin người giám hộ.</div><div id="cau-giamho"></div></div>
+      <div class="the an" id="the-tuytam"><h2>Đóng góp tùy tâm <span style="font-weight:400;font-size:14px;color:var(--phu)">(không bắt buộc)</span></h2>
+        <div class="bao tin">Hoàn toàn tự nguyện. Bạn vẫn tham gia khóa học dù không đóng góp.</div>
+        <p id="loi-ngo" class="goiy an"></p>
+        <div class="cau-o" data-ma="DONG_GOP"><input type="text" inputmode="numeric" id="f_DONG_GOP" placeholder="Số tiền bạn muốn đóng góp (có thể để trống)"><div class="loi-truong an"></div></div>
+        <div class="chon" id="goi-y-gop"></div>
+      </div>
       <div class="the an" id="the-buoi"><h2>Buổi bạn có thể phụng sự<span class="bb" style="color:var(--loi)">*</span></h2>
         <div class="goiy" id="buoi-goiy">Chọn mọi buổi bạn chắc chắn tham gia được. Ban tổ chức nhắc lịch trước mỗi buổi.</div>
         <div><button class="nut phu nho" type="button" id="chon-het">Chọn tất cả</button><button class="nut phu nho" type="button" id="bo-het">Bỏ chọn</button></div>
         <div class="cau-o" data-ma="BUOI"><div id="ds-buoi"></div><div class="loi-truong an"></div></div>
       </div>
       <div class="bay" aria-hidden="true"><label>Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="the an" id="the-dongy"><div class="cau-o" data-ma="DONG_Y"><label class="dongy"><input type="checkbox" id="dong-y"><span id="dong-y-chu"></span></label><div class="loi-truong an"></div></div></div>
       <div id="loi-chung" class="bao loi an"></div>
       <button class="nut" id="gui" type="submit">Gửi đăng ký</button>
     </form>
@@ -120,7 +133,7 @@
 <script>
 (function () {
   'use strict';
-  var PAGE_VERSION = '2.4-2026-12-11';
+  var PAGE_VERSION = '2.5-2026-12-11';
   // KHÔNG sửa tay: menu 📝 Đăng ký › 🌐 Xuất trang form tự gắn link web app vào dòng dưới. Thử nghiệm có thể truyền ?api=… trên link.
   var EXEC = 'https://script.google.com/macros/s/AKfycbwjfQFADfI13eTP0kEEHCY59fQgQy5jYzzS5X6GsxGAmpAGFqyVvzG46_iKGMPhCcRcAw/exec';
   var q = new URLSearchParams(location.search);
@@ -162,6 +175,19 @@
     if (!d.khoa) { baoTin(d.thongBao); return; }
     $('thongtinkhoa').textContent = 'Khóa ' + d.khoa.ma + (d.khoa.hienThi ? ' · ' + d.khoa.hienThi : '');
     hien($('thongtinkhoa'), true);
+    if (d.khoa.lich) { $('lichkhoa').textContent = '🗓 Lịch: ' + d.khoa.lich; hien($('lichkhoa'), true); }
+    if (d.dongY) {
+      var c = $('dong-y-chu'); c.textContent = d.dongY.chu + ' ';
+      if (d.dongY.link) { var a = document.createElement('a'); a.href = d.dongY.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Xem chính sách'; c.appendChild(a); }
+      var bb = document.createElement('span'); bb.className = 'bb'; bb.textContent = ' *'; c.appendChild(bb);
+      hien($('the-dongy'), true);
+    }
+    if (d.khoa.tuyTam && !VT) {
+      if (d.khoa.tuyTam.loiNgo) { $('loi-ngo').textContent = d.khoa.tuyTam.loiNgo; hien($('loi-ngo'), true); }
+      (d.khoa.tuyTam.goiY || []).forEach(function (n) { var l = document.createElement('label'); l.textContent = vnd(n); l.onclick = function () { $('f_DONG_GOP').value = n.toLocaleString('vi-VN'); }; $('goi-y-gop').appendChild(l); });
+      $('f_DONG_GOP').oninput = function () { var n = Number(this.value.replace(/[^\d]/g, '')); this.value = n ? n.toLocaleString('vi-VN') : ''; };
+      hien($('the-tuytam'), true);
+    }
     if (!VT && d.ct.cachVao === 'Danh sách mời') baoTin('Khóa này dành cho học viên được mời (đạt khóa trước). Hãy dùng đúng email bạn đã dùng ở khóa trước.');
     if (!VT && d.ct.cachVao === 'Phỏng vấn') baoTin('Sau khi đăng ký, Ban tổ chức sẽ liên hệ hẹn phỏng vấn.');
     if (d.ban) moFormRieng(); else hien($('buoc-email'), true);
@@ -353,8 +379,10 @@
     var buoi = Array.prototype.map.call(document.querySelectorAll('input[name=buoi]:checked'), function (i) { return i.value; });
     var daCoBuoi = document.querySelectorAll('input[name=buoi][data-da="1"]').length;
     if (VT === 'ef' && document.querySelectorAll('input[name=buoi]').length && !buoi.length && !daCoBuoi) { baoTruong('BUOI', 'Bạn chọn ít nhất 1 buổi nhé.'); return; }
+    if (cfg.dongY && !$('dong-y').checked) { baoTruong('DONG_Y', 'Bạn tick ô đồng ý nhé.'); return; }
     var nut = $('gui'); nut.disabled = true; nut.textContent = 'Đang gửi…';
-    var goi = { ct: CT, vt: VT, khoa: cfg.khoa.ma, traLoi: traLoi, buoi: buoi, hp: $('website').value, ms: Date.now() - t0,
+    if (cfg.khoa.tuyTam && !VT && $('f_DONG_GOP').value) traLoi.DONG_GOP = $('f_DONG_GOP').value;
+    var goi = { dongY: !!(cfg.dongY && $('dong-y').checked), ct: CT, vt: VT, khoa: cfg.khoa.ma, traLoi: traLoi, buoi: buoi, hp: $('website').value, ms: Date.now() - t0,
       tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), nguon: document.referrer.slice(0, 120) };
     if (K) { goi.k = K; goi.chon = chon; }
     goiPost(goi).then(function (d) {
@@ -381,6 +409,34 @@
     v.appendChild(o);
   }
 
+  function chepChu(t, nut) {
+    var xong = function () { var cu = nut.textContent; nut.textContent = '✓ Đã chép'; setTimeout(function () { nut.textContent = cu; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(xong, function () { chepCu(t); xong(); });
+    else { chepCu(t); xong(); }
+  }
+  function chepCu(t) { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) { /* */ } a.remove(); }
+  /** Nút Lưu ảnh QR: điện thoại → chia sẻ/lưu vào ảnh; máy tính → tải file; không tải được → mở ảnh để nhấn giữ và lưu. */
+  function khoiQR(img, maDK) {
+    var k = document.createElement('div');
+    var hang = document.createElement('div'); hang.className = 'qr-hanh';
+    var nut = document.createElement('button'); nut.type = 'button'; nut.className = 'nut'; nut.textContent = '📥 Lưu ảnh QR về máy';
+    var ghi = document.createElement('p'); ghi.className = 'goiy'; ghi.style.textAlign = 'center';
+    ghi.textContent = 'Trên điện thoại: bấm Lưu ảnh QR → mở app ngân hàng → Quét QR → chọn ảnh vừa lưu.';
+    nut.onclick = function () {
+      var ten = 'QR-' + maDK + '.png';
+      fetch(img.src).then(function (r) { if (!r.ok) throw new Error(); return r.blob(); }).then(function (bl) {
+        var f = new File([bl], ten, { type: bl.type || 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: 'Mã QR chuyển khoản' }).catch(function () { /* người dùng bấm hủy */ });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = ten; document.body.appendChild(a); a.click(); a.remove();
+      }).catch(function () {
+        window.open(img.src, '_blank');
+        ghi.textContent = 'Ảnh QR đã mở ở thẻ mới: nhấn giữ ảnh → Lưu ảnh (hoặc chụp màn hình), rồi mở app ngân hàng → Quét QR → chọn ảnh.';
+      });
+    };
+    hang.appendChild(nut); k.appendChild(hang); k.appendChild(ghi);
+    return k;
+  }
+
   function veTiepTheo(b, maDK) {
     var v = $('tieptheo'); v.innerHTML = '';
     var them = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; v.appendChild(e); return e; };
@@ -404,19 +460,25 @@
           var n = Number(o.value.replace(/[^\d]/g, ''));
           if (!n || n < 1000) { o.focus(); o.style.borderColor = 'var(--loi)'; return; }
           o.style.borderColor = ''; o.value = n.toLocaleString('vi-VN');
-          img.src = b.qr + '&amount=' + n; hien(img, true); soTien.querySelector('b').textContent = vnd(n); hien(soTien, true);
+          img.src = b.qr + '&amount=' + n; hien(img, true); hien(hanh, true); soTien.querySelector('b').textContent = vnd(n); hien(soTien, true);
         };
         o.oninput = function () { var n = Number(o.value.replace(/[^\d]/g, '')); o.value = n ? n.toLocaleString('vi-VN') : ''; };
         o.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); taoQR(); } };
         bt.onclick = taoQR;
         img.className = 'an'; tt.appendChild(img);
+        var hanh = khoiQR(img, maDK); hanh.className = 'an'; tt.appendChild(hanh);
         soTien.className = 'dong an'; soTien.innerHTML = '<span>Số tiền</span><b></b>'; tt.appendChild(soTien);
-      } else if (b.qr) { img.src = b.qr; tt.appendChild(img); }
-      var dong = function (nhan, gt) { var d = document.createElement('div'); d.className = 'dong'; var s = document.createElement('span'); s.textContent = nhan; var x = document.createElement('b'); x.textContent = gt; d.appendChild(s); d.appendChild(x); tt.appendChild(d); };
+        if (b.dongGop) { o.value = Number(b.dongGop).toLocaleString('vi-VN'); h.textContent = 'Chuyển khoản đóng góp'; setTimeout(taoQR, 0); }
+      } else if (b.qr) { img.src = b.qr; tt.appendChild(img); tt.appendChild(khoiQR(img, maDK)); }
+      var dong = function (nhan, gt, chep) {
+        var d = document.createElement('div'); d.className = 'dong'; var s = document.createElement('span'); s.textContent = nhan; var x = document.createElement('b'); x.textContent = gt; d.appendChild(s); d.appendChild(x);
+        if (chep) { var c = document.createElement('button'); c.type = 'button'; c.className = 'nut-chep'; c.textContent = 'Sao chép'; c.onclick = function () { chepChu(gt, c); }; x.appendChild(c); }
+        tt.appendChild(d);
+      };
       if (!tuyTam && b.cachDong) dong('Cách đóng', b.cachDong);
       if (!tuyTam && b.hocPhi) dong(b.lichDong ? 'Số tiền đợt 1' : 'Số tiền', vnd(b.hocPhi));
-      if (b.nganHang) { dong('Ngân hàng', b.nganHang.ma); dong('Số tài khoản', b.nganHang.soTK); if (b.nganHang.ten) dong('Chủ tài khoản', b.nganHang.ten); }
-      dong('Nội dung chuyển khoản', b.noiDungCK);
+      if (b.nganHang) { dong('Ngân hàng', b.nganHang.ma); dong('Số tài khoản', b.nganHang.soTK, true); if (b.nganHang.ten) dong('Chủ tài khoản', b.nganHang.ten); }
+      dong('Nội dung chuyển khoản', b.noiDungCK, true);
       if (tuyTam) { if (b.triAn) { var ta = document.createElement('div'); ta.className = 'trian'; ta.id = 'trian'; ta.textContent = b.triAn; tt.appendChild(ta); } }
       else {
         if (b.lichDong) { var lt = document.createElement('p'); lt.className = 'goiy'; lt.style.whiteSpace = 'pre-line'; lt.textContent = 'Lịch đóng các đợt:\n' + b.lichDong.join('\n') + '\nBTC sẽ nhắc qua email trước mỗi hạn.'; tt.appendChild(lt); }
