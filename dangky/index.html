@@ -114,6 +114,7 @@
         <div class="cau-o" data-ma="BUOI"><div id="ds-buoi"></div><div class="loi-truong an"></div></div>
       </div>
       <div class="bay" aria-hidden="true"><label>Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="the an" id="the-nhantin"><label class="dongy"><input type="checkbox" id="nhan-tin"><span id="nhan-tin-chu"></span></label></div>
       <div class="the an" id="the-dongy"><div class="cau-o" data-ma="DONG_Y"><label class="dongy"><input type="checkbox" id="dong-y"><span id="dong-y-chu"></span></label><div class="loi-truong an"></div></div></div>
       <div id="loi-chung" class="bao loi an"></div>
       <button class="nut" id="gui" type="submit">Gửi đăng ký</button>
@@ -133,7 +134,7 @@
 <script>
 (function () {
   'use strict';
-  var PAGE_VERSION = '2.5-2026-12-11';
+  var PAGE_VERSION = '2.6-2026-12-12';
   // KHÔNG sửa tay: menu 📝 Đăng ký › 🌐 Xuất trang form tự gắn link web app vào dòng dưới. Thử nghiệm có thể truyền ?api=… trên link.
   var EXEC = 'https://script.google.com/macros/s/AKfycbwjfQFADfI13eTP0kEEHCY59fQgQy5jYzzS5X6GsxGAmpAGFqyVvzG46_iKGMPhCcRcAw/exec';
   var q = new URLSearchParams(location.search);
@@ -182,6 +183,7 @@
       var bb = document.createElement('span'); bb.className = 'bb'; bb.textContent = ' *'; c.appendChild(bb);
       hien($('the-dongy'), true);
     }
+    if (d.nhanTin) { $('nhan-tin-chu').textContent = d.nhanTin.chu; hien($('the-nhantin'), true); }
     if (d.khoa.tuyTam && !VT) {
       if (d.khoa.tuyTam.loiNgo) { $('loi-ngo').textContent = d.khoa.tuyTam.loiNgo; hien($('loi-ngo'), true); }
       (d.khoa.tuyTam.goiY || []).forEach(function (n) { var l = document.createElement('label'); l.textContent = vnd(n); l.onclick = function () { $('f_DONG_GOP').value = n.toLocaleString('vi-VN'); }; $('goi-y-gop').appendChild(l); });
@@ -382,7 +384,7 @@
     if (cfg.dongY && !$('dong-y').checked) { baoTruong('DONG_Y', 'Bạn tick ô đồng ý nhé.'); return; }
     var nut = $('gui'); nut.disabled = true; nut.textContent = 'Đang gửi…';
     if (cfg.khoa.tuyTam && !VT && $('f_DONG_GOP').value) traLoi.DONG_GOP = $('f_DONG_GOP').value;
-    var goi = { dongY: !!(cfg.dongY && $('dong-y').checked), ct: CT, vt: VT, khoa: cfg.khoa.ma, traLoi: traLoi, buoi: buoi, hp: $('website').value, ms: Date.now() - t0,
+    var goi = { dongY: !!(cfg.dongY && $('dong-y').checked), nhanTin: !!(cfg.nhanTin && $('nhan-tin').checked), ct: CT, vt: VT, khoa: cfg.khoa.ma, traLoi: traLoi, buoi: buoi, hp: $('website').value, ms: Date.now() - t0,
       tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), nguon: document.referrer.slice(0, 120) };
     if (K) { goi.k = K; goi.chon = chon; }
     goiPost(goi).then(function (d) {
