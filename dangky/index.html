@@ -211,7 +211,9 @@
       var bb = document.createElement('span'); bb.className = 'bb'; bb.textContent = ' *'; c.appendChild(bb);
       hien($('the-dongy'), true);
     }
-    if (d.nhanTin) { $('nhan-tin-chu').textContent = d.nhanTin.chu.replace(/\s*\(không bắt buộc\)\s*/i, ' ').trim(); $('nhan-tin').checked = true; hien($('the-nhantin'), true); hien($('the-dongy'), true); }   // N chốt 12/12: chọn sẵn, người dùng tự bỏ được
+    if (d.nhanTin) { $('nhan-tin-chu').textContent = d.nhanTin.chu.replace(/\s*\(không bắt buộc\)\s*/i, ' ').replace(/\s+([.,])/g, '$1').trim(); $('nhan-tin').checked = false; hien($('the-nhantin'), true); hien($('the-dongy'), true); }
+    // N chốt 12/12: mở ra chưa chọn; tick ô đồng ý lớn → ô nhận tin tự tick theo (nếu người dùng chưa tự đụng vào ô nhỏ); sau đó bỏ tick ô nhỏ vẫn được
+    NHAN_TIN_TU_CHON = false;
     if (d.khoa.tuyTam && !VT) {
       if (d.khoa.tuyTam.loiNgo) { $('loi-ngo').textContent = d.khoa.tuyTam.loiNgo; hien($('loi-ngo'), true); }
       (d.khoa.tuyTam.goiY || []).forEach(function (n) { var l = document.createElement('label'); l.textContent = vnd(n); l.onclick = function () { $('f_DONG_GOP').value = n.toLocaleString('vi-VN'); }; $('goi-y-gop').appendChild(l); });
@@ -290,6 +292,11 @@
     capNhatHienThi();
   }
 
+  var NHAN_TIN_TU_CHON = false;
+  $('nhan-tin').addEventListener('change', function () { NHAN_TIN_TU_CHON = true; });
+  $('dong-y').addEventListener('change', function () {
+    if ($('dong-y').checked && !NHAN_TIN_TU_CHON && cfg && cfg.nhanTin) $('nhan-tin').checked = true;
+  });
   /* ---------- Buổi phụng sự (EF) [2.9] ---------- */
   var BUOI = [], XEM_CA = false, CO_DK = false;
   function ngayCua(ma) { var p = ma.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
