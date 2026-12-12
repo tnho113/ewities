@@ -211,7 +211,7 @@
       var bb = document.createElement('span'); bb.className = 'bb'; bb.textContent = ' *'; c.appendChild(bb);
       hien($('the-dongy'), true);
     }
-    if (d.nhanTin) { $('nhan-tin-chu').textContent = d.nhanTin.chu.replace(/\s*\(không bắt buộc\)\s*/i, ' ').trim(); hien($('the-nhantin'), true); hien($('the-dongy'), true); }
+    if (d.nhanTin) { $('nhan-tin-chu').textContent = d.nhanTin.chu.replace(/\s*\(không bắt buộc\)\s*/i, ' ').trim(); $('nhan-tin').checked = true; hien($('the-nhantin'), true); hien($('the-dongy'), true); }   // N chốt 12/12: chọn sẵn, người dùng tự bỏ được
     if (d.khoa.tuyTam && !VT) {
       if (d.khoa.tuyTam.loiNgo) { $('loi-ngo').textContent = d.khoa.tuyTam.loiNgo; hien($('loi-ngo'), true); }
       (d.khoa.tuyTam.goiY || []).forEach(function (n) { var l = document.createElement('label'); l.textContent = vnd(n); l.onclick = function () { $('f_DONG_GOP').value = n.toLocaleString('vi-VN'); }; $('goi-y-gop').appendChild(l); });
