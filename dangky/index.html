@@ -124,14 +124,14 @@
       <div class="the an" id="the-buoi"><h2>Buổi bạn có thể phụng sự<span class="bb" style="color:var(--loi)">*</span></h2>
         <div class="goiy" id="buoi-goiy"></div>
         <div class="kieu-dk an" id="kieu-dk">
-          <label class="the-chon"><input type="radio" name="kieu" value="deu" checked><span><b>🗓 Đi đều mỗi tuần</b><small>Ban tổ chức khuyến khích – đăng ký 1 lần cho cả khóa</small></span></label>
+          <label class="the-chon"><input type="radio" name="kieu" value="deu" checked><span><b>🗓 Phụng sự đều hằng tuần</b><small>Ban tổ chức khuyến khích – chọn thứ cố định, đăng ký 1 lần cho cả khóa</small></span></label>
           <label class="the-chon"><input type="radio" name="kieu" value="tung"><span><b>☑ Tự chọn từng buổi</b><small>Khi lịch của bạn không đều</small></span></label>
         </div>
         <details class="deu" id="deu" open><summary id="deu-tieude">Đăng ký theo thứ trong tuần</summary>
-          <div class="buoc-deu"><span class="so">1</span> Bạn đi được thứ nào?</div><div class="chon" id="deu-thu"></div>
-          <div class="buoc-deu"><span class="so">2</span> Bao lâu một lần?</div>
+          <div class="buoc-deu"><span class="so">1</span> Bạn vào lớp phụng sự được những thứ nào trong tuần?</div><div class="chon" id="deu-thu"></div>
+          <div class="buoc-deu"><span class="so">2</span> Bao lâu bạn vào lớp một lần?</div>
           <div class="chon" id="deu-nhip"><label><input type="radio" name="nhip" value="1" checked> Mỗi tuần</label><label><input type="radio" name="nhip" value="2"> 2 tuần một lần</label></div>
-          <div class="buoc-deu"><span class="so">3</span> Bắt đầu từ buổi nào?</div><select id="deu-tu"></select>
+          <div class="buoc-deu"><span class="so">3</span> Bạn bắt đầu từ buổi nào?</div><select id="deu-tu"></select>
           <div class="deu-kq" id="deu-kq"></div>
         </details>
         <div class="cau-o" data-ma="BUOI">
@@ -316,7 +316,7 @@
       if (b.daDK && b.satGio) { l.className = 'sat'; var n = document.createElement('span'); n.className = 'nho'; n.textContent = '(sắp diễn ra)'; l.appendChild(n); }
       hop.appendChild(l);
     });
-    // công cụ "đi đều": thứ có lớp, buổi bắt đầu
+    // công cụ "phụng sự đều": thứ có lớp, buổi bắt đầu
     var thuCo = []; BUOI.forEach(function (b) { if (thuCo.indexOf(b.thu) < 0) thuCo.push(b.thu); });
     thuCo.sort(function (a, b) { return ((a + 6) % 7) - ((b + 6) % 7); });
     var TEN = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
@@ -337,7 +337,7 @@
     hien($('deu'), deu); XEM_CA = !deu; locHienThi(); capNhatBuoi();
   }
   document.querySelectorAll('input[name=kieu]').forEach(function (r) { r.onchange = doiKieu; });
-  function apMau() {   // áp mẫu "đi đều": lần đầu thay toàn bộ; khi sửa lịch chỉ THÊM, không bỏ buổi đã đăng ký
+  function apMau() {   // áp mẫu "phụng sự đều": lần đầu thay toàn bộ; khi sửa lịch chỉ THÊM, không bỏ buổi đã đăng ký
     var thu = Array.prototype.map.call(document.querySelectorAll('input[name=thu]:checked'), function (i) { return Number(i.value); });
     var nhip = Number(document.querySelector('input[name=nhip]:checked').value), tu = $('deu-tu').value, dem = 0, dau = null;
     BUOI.forEach(function (b) { if (!dau && b.ma >= tu && thu.indexOf(b.thu) >= 0) dau = b; });   // buổi đầu tiên khớp → mốc "2 tuần một lần"
