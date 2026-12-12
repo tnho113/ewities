@@ -56,6 +56,19 @@
   .thanhtoan .dong b{text-align:right;word-break:break-all}
   .tuytam-o{display:flex;gap:8px;margin:8px 0}.tuytam-o input{flex:1}.tuytam-o .nut{margin:0;width:auto;padding:0 16px;font-size:15px}
   .chon.buoi label.sat{border-color:var(--loi)}
+  .kieu-dk{display:grid;gap:8px;margin:8px 0 4px}
+  .the-chon{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--lav);border-radius:12px;padding:12px 14px;cursor:pointer;background:#fff}
+  .the-chon:has(input:checked){border-color:var(--tim);background:var(--lav-nhat)}
+  .the-chon input{margin-top:4px;accent-color:var(--tim)}.the-chon small{display:block;color:var(--phu);font-size:13px;font-weight:400}
+  details.deu{border:1.5px solid var(--lav);border-radius:12px;padding:10px 14px;margin:10px 0;background:#fff}
+  details.deu summary{cursor:pointer;font-weight:600;color:var(--tim)}
+  .buoc-deu{font-weight:600;margin:12px 0 6px;font-size:15px}.buoc-deu .so{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--tim);color:#fff;font-size:13px;align-items:center;justify-content:center;margin-right:6px}
+  .deu-kq{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--mint);color:var(--xanh-dam);font-weight:500}
+  .deu-kq:empty{display:none}
+  .xem-buoi{margin:6px 0}
+  details.thang-o{margin:6px 0}details.thang-o summary{cursor:pointer;font-weight:600;color:var(--phu);font-size:14px;padding:4px 0}
+  .buoi-tong{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--tim);color:#fff;font-weight:500;z-index:2}
+  .buoi-tong small{display:block;font-weight:400;opacity:.9;font-size:13px}
   .chon.buoi label .nho{font-size:12px;color:var(--loi);margin-left:4px}
   .bao.do{background:#FDECEA;color:var(--loi);font-weight:500}
   .lich-ef{text-align:left;background:var(--lav-nhat);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
@@ -109,9 +122,23 @@
         <div class="chon" id="goi-y-gop"></div>
       </div>
       <div class="the an" id="the-buoi"><h2>Buổi bạn có thể phụng sự<span class="bb" style="color:var(--loi)">*</span></h2>
-        <div class="goiy" id="buoi-goiy">Chọn mọi buổi bạn chắc chắn tham gia được. Ban tổ chức nhắc lịch trước mỗi buổi.</div>
-        <div><button class="nut phu nho" type="button" id="chon-het">Chọn tất cả</button><button class="nut phu nho" type="button" id="bo-het">Bỏ chọn</button></div>
-        <div class="cau-o" data-ma="BUOI"><div id="ds-buoi"></div><div class="loi-truong an"></div></div>
+        <div class="goiy" id="buoi-goiy"></div>
+        <div class="kieu-dk an" id="kieu-dk">
+          <label class="the-chon"><input type="radio" name="kieu" value="deu" checked><span><b>🗓 Đi đều mỗi tuần</b><small>Ban tổ chức khuyến khích – đăng ký 1 lần cho cả khóa</small></span></label>
+          <label class="the-chon"><input type="radio" name="kieu" value="tung"><span><b>☑ Tự chọn từng buổi</b><small>Khi lịch của bạn không đều</small></span></label>
+        </div>
+        <details class="deu" id="deu" open><summary id="deu-tieude">Đăng ký theo thứ trong tuần</summary>
+          <div class="buoc-deu"><span class="so">1</span> Bạn đi được thứ nào?</div><div class="chon" id="deu-thu"></div>
+          <div class="buoc-deu"><span class="so">2</span> Bao lâu một lần?</div>
+          <div class="chon" id="deu-nhip"><label><input type="radio" name="nhip" value="1" checked> Mỗi tuần</label><label><input type="radio" name="nhip" value="2"> 2 tuần một lần</label></div>
+          <div class="buoc-deu"><span class="so">3</span> Bắt đầu từ buổi nào?</div><select id="deu-tu"></select>
+          <div class="deu-kq" id="deu-kq"></div>
+        </details>
+        <div class="cau-o" data-ma="BUOI">
+          <div class="xem-buoi"><button class="nut phu nho" type="button" id="xem-buoi"></button></div>
+          <div id="ds-buoi" class="an"></div><div class="loi-truong an"></div>
+        </div>
+        <div class="buoi-tong" id="buoi-tong"></div>
       </div>
       <div class="bay" aria-hidden="true"><label>Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
       <div class="the an" id="the-nhantin"><label class="dongy"><input type="checkbox" id="nhan-tin"><span id="nhan-tin-chu"></span></label></div>
@@ -134,7 +161,7 @@
 <script>
 (function () {
   'use strict';
-  var PAGE_VERSION = '2.8-2026-12-12';
+  var PAGE_VERSION = '2.9-2026-12-12';
   // KHÔNG sửa tay: menu 📝 Đăng ký › 🌐 Xuất trang form tự gắn link web app vào dòng dưới. Thử nghiệm có thể truyền ?api=… trên link.
   var EXEC = 'https://script.google.com/macros/s/AKfycbwjfQFADfI13eTP0kEEHCY59fQgQy5jYzzS5X6GsxGAmpAGFqyVvzG46_iKGMPhCcRcAw/exec';
   var q = new URLSearchParams(location.search);
@@ -262,36 +289,105 @@
     capNhatHienThi();
   }
 
+  /* ---------- Buổi phụng sự (EF) [2.9] ---------- */
+  var BUOI = [], XEM_CA = false, CO_DK = false;
+  function ngayCua(ma) { var p = ma.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function tuanCua(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return Math.round(x.getTime() / 6048e5); }
+  function nhanNgan(b) { return b.nhan.split(' · ')[0]; }
+  function oBuoi() { return Array.prototype.slice.call(document.querySelectorAll('input[name=buoi]')); }
   function veBuoi() {
-    var ds = (cfg.khoa && cfg.khoa.buoi) || [];
-    hien($('the-buoi'), VT === 'ef' && ds.length > 0);
+    BUOI = (cfg.khoa && cfg.khoa.buoi) || [];
+    hien($('the-buoi'), VT === 'ef' && BUOI.length > 0);
+    if (VT !== 'ef' || !BUOI.length) return;
+    CO_DK = BUOI.some(function (b) { return b.daDK; }); XEM_CA = false;
+    // danh sách cả khóa, gom theo tháng (mỗi tháng 1 khung mở/đóng)
     $('ds-buoi').innerHTML = '';
-    var thang = '', hop = null;
-    ds.forEach(function (b) {
+    var thang = '', hop = null, nhom = null;
+    BUOI.forEach(function (b) {
       var t = b.ma.slice(0, 7);
       if (t !== thang) {
-        thang = t; var h = document.createElement('div'); h.className = 'thang'; h.textContent = 'Tháng ' + Number(t.slice(5)) + '/' + t.slice(0, 4);
-        $('ds-buoi').appendChild(h); hop = document.createElement('div'); hop.className = 'chon buoi'; $('ds-buoi').appendChild(hop);
+        thang = t; nhom = document.createElement('details'); nhom.className = 'thang-o'; nhom.dataset.t = t;
+        var sm = document.createElement('summary'); sm.dataset.ten = 'Tháng ' + Number(t.slice(5)) + '/' + t.slice(0, 4); nhom.appendChild(sm);
+        hop = document.createElement('div'); hop.className = 'chon buoi'; nhom.appendChild(hop); $('ds-buoi').appendChild(nhom);
       }
       var l = document.createElement('label'), i = document.createElement('input');
-      i.type = 'checkbox'; i.name = 'buoi'; i.value = b.ma; i.checked = !!b.daDK; i.dataset.da = b.daDK ? '1' : ''; i.dataset.sat = b.satGio ? '1' : '';
+      i.type = 'checkbox'; i.name = 'buoi'; i.value = b.ma; i.checked = !!b.daDK; i.dataset.da = b.daDK ? '1' : ''; i.dataset.sat = b.satGio ? '1' : ''; i.dataset.thu = b.thu;
       l.appendChild(i); l.appendChild(document.createTextNode(' ' + b.nhan));
       if (b.daDK && b.satGio) { l.className = 'sat'; var n = document.createElement('span'); n.className = 'nho'; n.textContent = '(sắp diễn ra)'; l.appendChild(n); }
       hop.appendChild(l);
     });
-    var coDK = ds.some(function (b) { return b.daDK; });
-    $('buoi-goiy').textContent = coDK
-      ? 'Buổi bạn đã đăng ký đang được tick sẵn. Tick thêm buổi mới; bỏ tick nghĩa là hủy buổi đó. Hủy khi còn dưới ' + (cfg.khoa.hanHuyGio || 6) + ' tiếng trước buổi sẽ báo đỏ – nhớ nhắn người điều phối.'
-      : 'Chọn mọi buổi bạn chắc chắn tham gia được. Lần sau mở link, các buổi này được tick sẵn để bạn thêm hoặc hủy.';
-    $('ds-buoi').onchange = function () {
-      var sat = Array.prototype.filter.call(document.querySelectorAll('input[name=buoi]'), function (i) { return i.dataset.da && i.dataset.sat && !i.checked; });
-      var o = document.querySelector('.cau-o[data-ma="BUOI"] .loi-truong');
-      o.textContent = sat.length ? '⚠ Bạn đang hủy buổi sắp diễn ra. Vẫn gửi được, nhưng hãy nhắn ngay người điều phối để kịp tìm người thay.' : '';
-      hien(o, sat.length > 0);
-    };
+    // công cụ "đi đều": thứ có lớp, buổi bắt đầu
+    var thuCo = []; BUOI.forEach(function (b) { if (thuCo.indexOf(b.thu) < 0) thuCo.push(b.thu); });
+    thuCo.sort(function (a, b) { return ((a + 6) % 7) - ((b + 6) % 7); });
+    var TEN = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+    $('deu-thu').innerHTML = thuCo.map(function (t) { return '<label><input type="checkbox" name="thu" value="' + t + '"> ' + TEN[t] + '</label>'; }).join('');
+    $('deu-tu').innerHTML = BUOI.map(function (b) { return '<option value="' + b.ma + '">' + b.nhan + '</option>'; }).join('');
+    $('deu-kq').textContent = '';
+    hien($('kieu-dk'), !CO_DK);
+    if (CO_DK) { $('deu-tieude').textContent = '＋ Đăng ký thêm theo thứ trong tuần'; $('deu').open = false; hien($('deu'), true); }
+    else { $('deu-tieude').textContent = 'Đăng ký theo thứ trong tuần'; $('deu').open = true; document.querySelector('input[name=kieu][value=deu]').checked = true; doiKieu(); }
+    var tong = BUOI.filter(function (b) { return b.daDK; });
+    $('buoi-goiy').textContent = CO_DK
+      ? 'Bạn đang đăng ký ' + tong.length + ' buổi sắp tới (gần nhất: ' + nhanNgan(tong[0]) + '). Dưới đây là ' + (cfg.khoa.tuanXem || 2) + ' tuần tới: tick thêm buổi mới, bỏ tick là hủy. Muốn đổi lịch: bỏ tick buổi bận và tick buổi khác. Hủy khi còn dưới ' + (cfg.khoa.hanHuyGio || 6) + ' tiếng trước buổi sẽ báo đỏ – nhớ nhắn người điều phối.'
+      : 'Bạn chọn 1 trong 2 cách dưới đây. Lần sau mở link, các buổi đã chọn được tick sẵn để bạn thêm, hủy hoặc đổi.';
+    locHienThi(); capNhatBuoi();
   }
-  $('chon-het').onclick = function () { document.querySelectorAll('input[name=buoi]').forEach(function (i) { i.checked = true; }); };
-  $('bo-het').onclick = function () { document.querySelectorAll('input[name=buoi]').forEach(function (i) { i.checked = false; }); };
+  function doiKieu() {
+    var deu = document.querySelector('input[name=kieu]:checked').value === 'deu';
+    hien($('deu'), deu); XEM_CA = !deu; locHienThi(); capNhatBuoi();
+  }
+  document.querySelectorAll('input[name=kieu]').forEach(function (r) { r.onchange = doiKieu; });
+  function apMau() {   // áp mẫu "đi đều": lần đầu thay toàn bộ; khi sửa lịch chỉ THÊM, không bỏ buổi đã đăng ký
+    var thu = Array.prototype.map.call(document.querySelectorAll('input[name=thu]:checked'), function (i) { return Number(i.value); });
+    var nhip = Number(document.querySelector('input[name=nhip]:checked').value), tu = $('deu-tu').value, dem = 0, dau = null;
+    BUOI.forEach(function (b) { if (!dau && b.ma >= tu && thu.indexOf(b.thu) >= 0) dau = b; });   // buổi đầu tiên khớp → mốc "2 tuần một lần"
+    var t0 = dau ? tuanCua(ngayCua(dau.ma)) : 0;
+    oBuoi().forEach(function (i) {
+      var hop = thu.indexOf(Number(i.dataset.thu)) >= 0 && i.value >= tu && ((tuanCua(ngayCua(i.value)) - t0) % nhip === 0);
+      if (CO_DK) { if (hop && !i.checked) { i.checked = true; dem++; } } else { i.checked = hop; if (hop) dem++; }
+    });
+    var ten = thu.map(function (t) { return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][t]; }).join(', ');
+    $('deu-kq').textContent = !thu.length ? 'Tick ít nhất 1 thứ ở bước 1.' :
+      (CO_DK ? '✓ Đã thêm ' + dem + ' buổi ' : '✓ Đã chọn ' + dem + ' buổi: ') + ten + (nhip === 2 ? ', 2 tuần một lần' : ' hằng tuần') + ', từ ' + (dau ? nhanNgan(dau) : '') + ' đến hết khóa. Bận buổi nào thì bấm "' + (XEM_CA ? 'Thu gọn' : 'Xem và bỏ những buổi bận') + '" bên dưới để bỏ tick.';
+    capNhatBuoi();
+  }
+  $('deu-thu').onchange = apMau; $('deu-nhip').onchange = apMau; $('deu-tu').onchange = apMau;
+  function locHienThi() {   // khi sửa lịch: chỉ hiện N tuần tới, trừ khi bấm "Xem cả khóa"
+    var han = Date.now() + (cfg.khoa.tuanXem || 2) * 6048e5, deu = !CO_DK && document.querySelector('input[name=kieu]:checked').value === 'deu';
+    hien($('ds-buoi'), CO_DK || XEM_CA);
+    document.querySelectorAll('#ds-buoi details.thang-o').forEach(function (d, k) {
+      var con = 0;
+      d.querySelectorAll('label').forEach(function (l) {
+        var hienL = XEM_CA || !CO_DK || ngayCua(l.querySelector('input').value).getTime() <= han;
+        l.style.display = hienL ? '' : 'none'; if (hienL) con++;
+      });
+      d.style.display = con ? '' : 'none';
+      d.open = CO_DK && !XEM_CA ? true : (deu ? false : k === 0);
+    });
+    $('xem-buoi').textContent = CO_DK ? (XEM_CA ? 'Chỉ xem ' + (cfg.khoa.tuanXem || 2) + ' tuần tới' : '📅 Xem cả khóa (' + BUOI.length + ' buổi)') : (XEM_CA ? 'Thu gọn danh sách' : 'Xem và bỏ những buổi bận ▾');
+    hien($('xem-buoi'), CO_DK || deu);
+  }
+  $('xem-buoi').onclick = function () { XEM_CA = !XEM_CA; locHienThi(); if (XEM_CA) $('ds-buoi').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  function capNhatBuoi() {
+    var o = oBuoi(), chon = o.filter(function (i) { return i.checked; }), them = chon.filter(function (i) { return !i.dataset.da; }).length;
+    var huy = o.filter(function (i) { return i.dataset.da && !i.checked; }), sat = huy.filter(function (i) { return i.dataset.sat; });
+    document.querySelectorAll('#ds-buoi details.thang-o').forEach(function (d) {
+      var tat = d.querySelectorAll('input[name=buoi]'), c = d.querySelectorAll('input[name=buoi]:checked').length;
+      d.querySelector('summary').textContent = d.querySelector('summary').dataset.ten + ' · ' + tat.length + ' buổi' + (c ? ' · đã chọn ' + c : '');
+    });
+    var dau = chon[0], cuoi = chon[chon.length - 1], tim = function (i) { return nhanNgan(BUOI.filter(function (b) { return b.ma === i.value; })[0]); };
+    $('buoi-tong').innerHTML = chon.length
+      ? 'Bạn đã chọn <b>' + chon.length + ' buổi</b>' + '<small>' + (chon.length > 1 ? 'từ ' + tim(dau) + ' đến ' + tim(cuoi) + '/' + cuoi.value.slice(0, 4) : 'ngày ' + tim(dau)) +
+        (CO_DK && (them || huy.length) ? ' · lần này: ' + (them ? '＋' + them + ' buổi mới' : '') + (them && huy.length ? ', ' : '') + (huy.length ? '−' + huy.length + ' buổi hủy' : '') : '') + '</small>'
+      : (CO_DK && huy.length ? 'Bạn đang hủy <b>tất cả</b> buổi đã đăng ký' : 'Chưa chọn buổi nào');
+    var oBUOI = document.querySelector('.cau-o[data-ma="BUOI"]');
+    if (chon.length || huy.length) oBUOI.classList.remove('co-loi');
+    var ol = oBUOI.querySelector('.loi-truong');
+    ol.textContent = sat.length ? '⚠ Bạn đang hủy buổi sắp diễn ra (' + sat.map(tim).join(', ') + '). Vẫn gửi được, nhưng hãy nhắn ngay người điều phối để kịp tìm người thay.' : '';
+    hien(ol, sat.length > 0);
+    $('gui').textContent = VT === 'ef' && BUOI.length ? 'Gửi đăng ký · ' + chon.length + ' buổi' : 'Gửi đăng ký';
+  }
+  $('ds-buoi').onchange = capNhatBuoi;
 
   function veCau(c) {
     var o = document.createElement('div'); o.className = 'cau-o'; o.dataset.ma = c.ma;
@@ -388,7 +484,7 @@
       tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), nguon: document.referrer.slice(0, 120) };
     if (K) { goi.k = K; goi.chon = chon; }
     goiPost(goi).then(function (d) {
-      nut.disabled = false; nut.textContent = 'Gửi đăng ký';
+      nut.disabled = false; capNhatBuoi();
       if (!d.ok) { if (!(d.truong && baoTruong(d.truong, d.loi))) { $('loi-chung').textContent = d.loi; hien($('loi-chung'), true); } return; }
       $('madk').textContent = d.maDK; $('loinhan').textContent = d.thongDiep; veTiepTheo(d.buocTiep || {}, d.maDK);
       veLichEF(d);
