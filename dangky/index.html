@@ -76,6 +76,7 @@
   .qr-hanh{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}
   .qr-hanh .nut{margin:0;width:auto;padding:10px 16px;font-size:15px}
   .nut-chep{border:1px solid var(--lav);background:#fff;border-radius:8px;font-size:12px;padding:2px 8px;margin-left:6px;cursor:pointer;color:var(--tim);font-weight:500}
+  .dongy.phu{font-size:13.5px;color:var(--phu);margin:12px 0 0 32px}.dongy.phu input{width:18px;height:18px}
   .dongy{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5}.dongy input{width:22px;height:22px;flex:none;margin-top:2px}
   .trian{background:var(--mint);color:var(--xanh-dam);border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:500}
   .nut.lien{text-decoration:none;text-align:center}
@@ -141,8 +142,8 @@
         <div class="buoi-tong" id="buoi-tong"></div>
       </div>
       <div class="bay" aria-hidden="true"><label>Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
-      <div class="the an" id="the-nhantin"><label class="dongy"><input type="checkbox" id="nhan-tin"><span id="nhan-tin-chu"></span></label></div>
-      <div class="the an" id="the-dongy"><div class="cau-o" data-ma="DONG_Y"><label class="dongy"><input type="checkbox" id="dong-y"><span id="dong-y-chu"></span></label><div class="loi-truong an"></div></div></div>
+      <div class="the an" id="the-dongy"><div class="cau-o" data-ma="DONG_Y"><label class="dongy"><input type="checkbox" id="dong-y"><span id="dong-y-chu"></span></label><div class="loi-truong an"></div></div>
+        <label class="dongy phu an" id="the-nhantin"><input type="checkbox" id="nhan-tin"><span id="nhan-tin-chu"></span></label></div>
       <div id="loi-chung" class="bao loi an"></div>
       <button class="nut" id="gui" type="submit">Gửi đăng ký</button>
     </form>
@@ -210,7 +211,7 @@
       var bb = document.createElement('span'); bb.className = 'bb'; bb.textContent = ' *'; c.appendChild(bb);
       hien($('the-dongy'), true);
     }
-    if (d.nhanTin) { $('nhan-tin-chu').textContent = d.nhanTin.chu; hien($('the-nhantin'), true); }
+    if (d.nhanTin) { $('nhan-tin-chu').textContent = d.nhanTin.chu.replace(/\s*\(không bắt buộc\)\s*/i, ' ').trim(); hien($('the-nhantin'), true); hien($('the-dongy'), true); }
     if (d.khoa.tuyTam && !VT) {
       if (d.khoa.tuyTam.loiNgo) { $('loi-ngo').textContent = d.khoa.tuyTam.loiNgo; hien($('loi-ngo'), true); }
       (d.khoa.tuyTam.goiY || []).forEach(function (n) { var l = document.createElement('label'); l.textContent = vnd(n); l.onclick = function () { $('f_DONG_GOP').value = n.toLocaleString('vi-VN'); }; $('goi-y-gop').appendChild(l); });
