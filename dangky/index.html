@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Đăng ký · E-WIT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Exo+2:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root{--tim:#3D0A6E;--xanh:#1FAF6E;--xanh-dam:#137A4C;--lav:#ECE3F6;--lav-nhat:#F7F2FB;--hong:#FBE4EE;--kem:#FFF4DC;--mint:#E3F6EC;--muc:#2B2238;--phu:#6B5E7B;--loi:#B3261E}
@@ -98,18 +99,12 @@
     <!-- Bước 1: email -->
     <form id="buoc-email" class="the an" novalidate>
       <h2>Bước 1 · Email của bạn</h2>
-      <div class="goiy">Nếu bạn đã từng học hoặc phụng sự ở E-WIT, E-WIT gửi mã 6 số vào email để xác minh, rồi điền sẵn thông tin đã có cho bạn.</div>
+      <div class="goiy">E-WIT gửi mã 6 số vào email này để xác minh. Nếu bạn đã từng học hoặc phụng sự ở E-WIT, thông tin đã có sẽ được điền sẵn.</div>
       <div class="cau-o" data-ma="EMAIL1"><input type="email" id="email1" autocomplete="email" placeholder="ten@gmail.com"><div class="loi-truong an"></div></div>
       <div class="bay" aria-hidden="true"><label>Website<input type="text" id="website1" tabindex="-1" autocomplete="off"></label></div>
+      <div id="goi-y-email" class="bao tin an" role="alert"></div>
       <button class="nut" id="tiep" type="submit">Tiếp tục</button>
     </form>
-    <div id="da-gui" class="the an">
-      <div class="tron">✉</div>
-      <h2 style="text-align:center">Mở email để tiếp tục</h2>
-      <p>E-WIT đã gửi <b>link đăng ký riêng</b> tới <b id="email-che"></b>. Mở email đó và bấm <b>Mở form đăng ký</b> – thông tin đã có sẽ được điền sẵn.</p>
-      <p class="goiy">Không thấy? Xem thêm mục Spam / Quảng cáo. Link dùng được trong 24 giờ.</p>
-      <button class="nut phu" id="nhu-moi" type="button">Không nhận được email – tôi điền đầy đủ</button>
-    </div>
 
     <!-- Bước 1b: mã 6 số -->
     <form id="buoc-ma" class="the an" novalidate>
@@ -118,8 +113,7 @@
       <div class="cau-o" data-ma="MA6"><input type="text" id="ma6" class="ma6" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Mã 6 số"><div class="loi-truong an"></div></div>
       <button class="nut" id="xac-minh" type="submit">Xác minh</button>
       <div class="hang2"><button class="nut phu" id="gui-lai" type="button">Gửi lại mã</button><button class="nut phu" id="doi-email" type="button">Đổi email</button></div>
-      <p class="goiy" style="margin-top:14px">Chưa thấy thư? Xem thêm mục Spam / Quảng cáo. Mã dùng được trong 10 phút.</p>
-      <button class="nut phu" id="nhu-moi2" type="button">Không nhận được mã – tôi điền đầy đủ</button>
+      <p class="goiy" style="margin-top:14px">Chưa thấy thư? Xem mục Spam / Quảng cáo, và kiểm tra email ở trên có đúng không. Mã dùng được trong 10 phút. <span id="ma-lienhe"></span></p>
     </form>
 
     <!-- Bước 2: form -->
@@ -175,12 +169,12 @@
 <script>
 (function () {
   'use strict';
-  var PAGE_VERSION = '2.16-2026-12-23';
+  var PAGE_VERSION = '2.17-2026-12-23';
   // KHÔNG sửa tay: menu 📝 Đăng ký › 🌐 Xuất trang form tự gắn link web app vào dòng dưới. Thử nghiệm có thể truyền ?api=… trên link.
   var EXEC = 'https://script.google.com/macros/s/AKfycbwjfQFADfI13eTP0kEEHCY59fQgQy5jYzzS5X6GsxGAmpAGFqyVvzG46_iKGMPhCcRcAw/exec';
   var q = new URLSearchParams(location.search);
   var API = q.get('api') || EXEC;
-  var CT = (q.get('ct') || '').toLowerCase().trim(), VT = (q.get('vt') || '').toLowerCase() === 'ef' ? 'ef' : '', K = (q.get('k') || '').trim();
+  var CT = (q.get('ct') || '').toLowerCase().trim(), VT = (q.get('vt') || '').toLowerCase() === 'ef' ? 'ef' : '', K = '';   // K = phiên sau khi nhập đúng mã
   var $ = function (id) { return document.getElementById(id); };
   var cfg = null, t0 = Date.now(), chon = 0, emailCoDinh = '';
 
@@ -202,14 +196,15 @@
   }
   function goiPost(o) { return fetch(API, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); }); }
 
-  if (!CT && !K) { moLoi('Link chưa đúng: thiếu mã chương trình (?ct=…). Hãy dùng đúng link Ban tổ chức gửi.'); return; }
+  if (q.get('k')) { moLoi('Link riêng kiểu cũ không còn dùng nữa. Bạn mở lại link đăng ký của chương trình, nhập email rồi nhập mã 6 số nhé.'); return; }
+  if (!CT) { moLoi('Link chưa đúng: thiếu mã chương trình (?ct=…). Hãy dùng đúng link Ban tổ chức gửi.'); return; }
   if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(API)) { moLoi('Trang đang được cài đặt, bạn quay lại sau ít phút nhé.'); return; }
 
-  var url = API + (K ? '?k=' + encodeURIComponent(K) : '?ct=' + encodeURIComponent(CT) + (VT ? '&vt=ef' : ''));
+  var url = API + '?ct=' + encodeURIComponent(CT) + (VT ? '&vt=ef' : '');
   goiGet(url).then(function (d) {
     hien($('tai'), false); hien($('vung'), true);
     $('phienban').textContent = 'Trang ' + PAGE_VERSION + (d.phienBan ? ' · máy chủ ' + d.phienBan : '');
-    if (d.lienHe) $('lienhe').textContent = 'Cần hỗ trợ? ' + d.lienHe;
+    if (d.lienHe) { $('lienhe').textContent = 'Cần hỗ trợ? ' + d.lienHe; $('ma-lienhe').textContent = 'Vẫn chưa được thì nhắn ' + d.lienHe + '.'; }
     if (!d.ok) { moLoi(d.loi || 'Không tải được thông tin.'); return; }
     cfg = d; CT = d.ct.ma; VT = d.vaiTro === 'EF' ? 'ef' : '';
     var ten = (VT ? 'Đăng ký phụng sự ' : 'Đăng ký ') + d.ct.ten;
@@ -235,40 +230,62 @@
     }
     if (!VT && d.ct.cachVao === 'Danh sách mời') baoTin('Khóa này dành cho học viên được mời (đạt khóa trước). Hãy dùng đúng email bạn đã dùng ở khóa trước.');
     if (!VT && d.ct.cachVao === 'Phỏng vấn') baoTin('Sau khi đăng ký, Ban tổ chức sẽ liên hệ hẹn phỏng vấn.');
-    if (d.ban) moFormRieng(); else hien($('buoc-email'), true);
+    hien($('buoc-email'), true);
   }).catch(function () { moLoi('Không kết nối được máy chủ. Kiểm tra mạng rồi tải lại trang.'); });
 
   /* ---------- Bước 1: email → mã 6 số ---------- */
-  var EM = '', henGio = null;
-  function traEmail(nut, chuNut, oLoi) {
-    nut.disabled = true; nut.textContent = 'Đang gửi…';
-    return goiPost({ act: 'tra', ct: CT, vt: VT, email: EM, hp: $('website1').value, ms: Date.now() - t0 }).then(function (d) {
-      nut.disabled = false; nut.textContent = chuNut;
-      if (!d.ok) { baoTruong(oLoi, d.loi); return; }
-      if (d.buoc === 'da_gui_email') { $('email-che').textContent = d.emailChe; hien($('buoc-email'), false); hien($('da-gui'), true); return; }   // máy chủ 2.15 (link riêng) – bỏ khi máy chủ đã là 2.16
-      if (d.buoc === 'nhap_ma') { moNhapMa(d); return; }
-      moFormMoi(EM);
-      if (d.buoc === 'het_thu') baoTin(d.thongBao);
-    }).catch(function () { nut.disabled = false; nut.textContent = chuNut; baoTruong(oLoi, 'Không kết nối được (mạng chập chờn). Bấm lần nữa nhé.'); });
+  var EM = '', henGio = null, LUOT = 0;
+  /** Đoán email gõ nhầm phần sau @ → email gợi ý, hoặc ''. */
+  function goiYEmail(em) {
+    var p = em.split('@'), ten = p[0], mien = p[1], DUNG = ['gmail.com', 'yahoo.com', 'yahoo.com.vn', 'outlook.com', 'hotmail.com', 'icloud.com'];
+    var THAT = DUNG.concat(['ymail.com', 'mail.com', 'email.com', 'gmx.com', 'live.com', 'me.com', 'hotmail.fr', 'yahoo.fr', 'yahoo.co.uk', 'yahoo.co.jp', 'yahoo.co.in', 'yahoo.ca', 'yahoo.de', 'outlook.fr', 'outlook.de', 'outlook.vn', 'hotmail.co.uk', 'hotmail.de', 'hotmail.it']);
+    if (THAT.indexOf(mien) >= 0) return '';
+    var gan = function (a, b) {   // khoảng cách gõ sai (thêm, thiếu, sai, đảo chữ)
+      var d = [], i, j; for (i = 0; i <= a.length; i++) { d[i] = [i]; for (j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1), i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? d[i - 2][j - 2] + 1 : 99) : j; }
+      return d[a.length][b.length];
+    };
+    var tot = DUNG.map(function (x) { return [gan(mien, x), x]; }).sort(function (a, b) { return a[0] - b[0]; })[0];
+    if (tot[0] <= 2) return ten + '@' + tot[1];
+    var m2 = mien.replace(/\.(con|cmo|ocm|vom|xom|comm|coom)$/, '.com'); return m2 !== mien ? ten + '@' + m2 : '';
+  }
+  function veEmail(loi) { dongNhapMa(); hien($('buoc-email'), true); if (loi) baoTruong('EMAIL1', loi); else $('email1').focus(); }
+  function guiMa() {
+    var luot = ++LUOT, em = EM;   // mở ngay màn hình nhập mã, thư gửi ở phía sau
+    $('ma-tin').textContent = 'Đang gửi mã 6 số tới ' + em + '…'; hien($('goi-y-email'), false); hien($('buoc-email'), false); hien($('buoc-ma'), true); $('ma6').value = ''; $('ma6').focus();
+    demNguoc();
+    goiPost({ act: 'tra', ct: CT, vt: VT, email: em, hp: $('website1').value, ms: Date.now() - t0 }).then(function (d) {
+      if (luot !== LUOT) return;
+      if (!d.ok) { veEmail(d.loi); return; }
+      if (d.buoc !== 'nhap_ma') { dongNhapMa(); moFormMoi(em); return; }   // máy chủ 2.16 – bỏ khi máy chủ đã là 2.17
+      $('ma-tin').textContent = d.thongBao || 'E-WIT đã gửi mã 6 số tới ' + em + '. Bạn mở email lấy mã rồi nhập vào đây.';
+      if (String(d.phienBan) >= '2.17') goiPost({ act: 'chuanBi', ct: CT, vt: VT, email: em }).catch(function () { });   // máy chủ chuẩn bị sẵn trong lúc bạn mở hộp thư
+    }).catch(function () { if (luot === LUOT) veEmail('Không kết nối được (mạng chập chờn). Bấm Tiếp tục lần nữa nhé.'); });
+  }
+  function demNguoc() {
+    var con = 60, nut = $('gui-lai'); clearInterval(henGio); nut.disabled = true; nut.textContent = 'Gửi lại mã (60)';
+    henGio = setInterval(function () { con--; nut.textContent = con > 0 ? 'Gửi lại mã (' + con + ')' : 'Gửi lại mã'; if (con <= 0) { nut.disabled = false; clearInterval(henGio); } }, 1000);
   }
   $('buoc-email').addEventListener('submit', function (ev) {
     ev.preventDefault(); xoaLoi();
     EM = $('email1').value.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(EM)) { baoTruong('EMAIL1', 'Email chưa đúng.'); return; }
-    traEmail($('tiep'), 'Tiếp tục', 'EMAIL1');
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(EM)) { hien($('goi-y-email'), false); baoTruong('EMAIL1', 'Email chưa đúng.'); return; }
+    var gy = goiYEmail(EM), o = $('goi-y-email');
+    if (!gy) { guiMa(); return; }
+    o.textContent = 'Có phải bạn muốn gõ ' + gy + '?'; hien(o, true);
+    var hang = document.createElement('div'); hang.className = 'hang2';
+    [['Đúng, dùng email này', gy], ['Không, giữ ' + EM, EM]].forEach(function (x, i) {
+      var n = document.createElement('button'); n.type = 'button'; n.className = 'nut' + (i ? ' phu' : ''); n.style.overflowWrap = 'anywhere'; n.textContent = x[0];
+      n.onclick = function () { EM = x[1]; $('email1').value = EM; guiMa(); }; hang.appendChild(n);
+    });
+    o.appendChild(hang);
   });
-  function moNhapMa(d) {
-    $('ma-tin').textContent = d.thongBao || 'E-WIT đã gửi mã 6 số tới ' + EM + '. Bạn mở email lấy mã rồi nhập vào đây.';
-    hien($('buoc-email'), false); hien($('buoc-ma'), true); $('ma6').value = ''; $('ma6').focus();
-    var con = 60, nut = $('gui-lai'); clearInterval(henGio); nut.disabled = true; nut.textContent = 'Gửi lại mã (60)';
-    henGio = setInterval(function () { con--; nut.textContent = con > 0 ? 'Gửi lại mã (' + con + ')' : 'Gửi lại mã'; if (con <= 0) { nut.disabled = false; clearInterval(henGio); } }, 1000);
-  }
-  function dongNhapMa() { clearInterval(henGio); hien($('buoc-ma'), false); hien($('da-gui'), false); xoaLoi(); }
+  $('email1').addEventListener('input', function () { hien($('goi-y-email'), false); });
+  function dongNhapMa() { LUOT++; clearInterval(henGio); hien($('buoc-ma'), false); xoaLoi(); }
   $('buoc-ma').addEventListener('submit', function (ev) {
     ev.preventDefault(); xoaLoi();
     var ma = $('ma6').value.replace(/\D/g, ''), nut = $('xac-minh');
     if (ma.length !== 6) { baoTruong('MA6', 'Mã gồm 6 số. Bạn kiểm tra lại giúp nhé.'); return; }
-    nut.disabled = true; nut.textContent = 'Đang xác minh…';
+    nut.disabled = true; nut.textContent = 'Đang xác minh và mở form…';
     goiPost({ act: 'xacMa', ct: CT, vt: VT, email: EM, ma: ma, ms: Date.now() - t0 }).then(function (d) {
       nut.disabled = false; nut.textContent = 'Xác minh';
       if (!d.ok) { baoTruong('MA6', d.loi); $('ma6').value = ''; $('ma6').focus(); return; }
@@ -277,11 +294,9 @@
       K = d.k; cfg = d; moFormRieng(); window.scrollTo({ top: 0, behavior: 'smooth' });
     }).catch(function () { nut.disabled = false; nut.textContent = 'Xác minh'; baoTruong('MA6', 'Không kết nối được (mạng chập chờn). Bấm Xác minh lần nữa nhé.'); });
   });
-  $('gui-lai').addEventListener('click', function () { xoaLoi(); traEmail($('gui-lai'), 'Gửi lại mã', 'MA6'); });
-  $('doi-email').addEventListener('click', function () { dongNhapMa(); hien($('buoc-email'), true); $('email1').focus(); });
-  ['nhu-moi', 'nhu-moi2'].forEach(function (x) { $(x).addEventListener('click', function () { dongNhapMa(); moFormMoi(EM); }); });
-
-  function moFormMoi(em) {
+  $('gui-lai').addEventListener('click', function () { xoaLoi(); guiMa(); });
+  $('doi-email').addEventListener('click', function () { veEmail(''); });
+  function moFormMoi(em) {   // máy chủ 2.16 – bỏ khi máy chủ đã là 2.17
     hien($('buoc-email'), false); emailCoDinh = ''; veForm({});
     var f = $('f_EMAIL'); if (f) f.value = em;
     hien($('form'), true); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -535,6 +550,7 @@
     goiPost(goi).then(function (d) {
       nut.disabled = false; capNhatBuoi();
       if (!d.ok) { if (!(d.truong && baoTruong(d.truong, d.loi))) { $('loi-chung').textContent = d.loi; hien($('loi-chung'), true); } return; }
+      if (K && String(d.phienBan) >= '2.17') fetch(API, { method: 'POST', body: JSON.stringify({ act: 'luuKho', k: K }), keepalive: true }).catch(function () { });   // ghi hồ sơ về Kho ở phía sau
       $('madk').textContent = d.maDK; $('loinhan').textContent = d.thongDiep; veTiepTheo(d.buocTiep || {}, d.maDK);
       veLichEF(d);
       hien($('form'), false); hien($('thongbao'), false); hien($('xong'), true); window.scrollTo({ top: 0, behavior: 'smooth' });
